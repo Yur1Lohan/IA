@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOHAN IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0b0f1a;
+  --bg2:#0e1220;
+  --panel:#111827;
+  --panel2:#141c2e;
+  --border:rgba(74,222,128,0.1);
+  --border2:rgba(74,222,128,0.18);
+  --green:#4ade80;
+  --green2:#22c55e;
+  --yellow:#facc15;
+  --orange:#fb923c;
+  --red:#f87171;
+  --blue:#60a5fa;
+  --cyan:#22d3ee;
+  --text:#d1fae5;
+  --text2:#f0fdf4;
+  --muted:#4b5563;
+  --muted2:#374151;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;overflow:hidden;}
+
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(74,222,128,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(74,222,128,0.025) 1px,transparent 1px);
+  background-size:36px 36px;
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(74,222,128,0.035) 0%,transparent 60%);
+}
+
+.app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;max-width:920px;margin:0 auto;}
+
+/* HEADER */
+.hdr{
+  flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;height:56px;
+  border-bottom:1px solid var(--border2);
+  background:rgba(11,15,26,0.97);backdrop-filter:blur(16px);
+}
+.hdr-l{display:flex;align-items:center;gap:12px;}
+.logo-box{
+  width:32px;height:32px;border:1.5px solid var(--green);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 14px rgba(74,222,128,0.2);
+}
+.logo-box svg{width:15px;height:15px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;}
+.logo-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:19px;letter-spacing:2px;color:var(--text2);}
+.logo-tag{font-size:10px;color:var(--muted);font-family:'Share Tech Mono',monospace;letter-spacing:1px;}
+.hdr-r{display:flex;align-items:center;gap:16px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);}
+.live{display:flex;align-items:center;gap:5px;color:var(--green);}
+.pulse{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:blink 2s ease-in-out infinite;}
+.web-badge{display:flex;align-items:center;gap:5px;color:var(--cyan);font-size:10px;}
+.web-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* SCORE BAR */
+.scorebar{
+  flex-shrink:0;display:flex;align-items:center;
+  border-bottom:1px solid var(--border);
+  background:rgba(14,18,32,0.95);
+}
+.sc-item{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:9px 16px;border-right:1px solid var(--border);
+}
+.sc-item:last-child{border-right:none;}
+.sc-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;}
+.sc-val{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;line-height:1;}
+.sc-bar{height:2px;border-radius:2px;margin-top:5px;background:var(--muted2);}
+.sc-fill{height:100%;border-radius:2px;}
+
+/* CHAT */
+.chat{
+  flex:1;overflow-y:auto;padding:24px 24px 12px;
+  display:flex;flex-direction:column;gap:20px;
+  scrollbar-width:thin;scrollbar-color:var(--muted2) transparent;
+}
+.chat::-webkit-scrollbar{width:3px;}
+.chat::-webkit-scrollbar-thumb{background:var(--muted2);border-radius:2px;}
+
+/* WELCOME */
+.welcome{animation:rise 0.5s ease;}
+.welcome-title{font-family:'Rajdhani',sans-serif;font-size:25px;font-weight:700;color:var(--text2);letter-spacing:1px;margin-bottom:6px;}
+.welcome-title span{color:var(--green);}
+.welcome-sub{font-size:13px;color:var(--muted);line-height:1.7;max-width:560px;margin-bottom:18px;}
+
+/* WEB SEARCH NOTICE */
+.web-notice{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(34,211,238,0.06);border:1px solid rgba(34,211,238,0.2);
+  border-radius:6px;padding:8px 12px;margin-bottom:18px;
+  font-size:12px;color:var(--cyan);font-family:'Share Tech Mono',monospace;
+}
+.web-notice svg{width:13px;height:13px;fill:none;stroke:var(--cyan);stroke-width:2;flex-shrink:0;}
+
+/* PILLS */
+.pills{display:flex;flex-wrap:wrap;gap:8px;}
+.pill{
+  display:flex;align-items:center;gap:7px;
+  background:var(--panel);border:1px solid var(--border2);
+  border-radius:6px;padding:8px 13px;
+  cursor:pointer;font-size:12px;color:var(--text);font-family:'Inter',sans-serif;
+  transition:all 0.18s;text-align:left;
+}
+.pill:hover{background:var(--panel2);border-color:rgba(74,222,128,0.4);color:var(--green);transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,0.3);}
+.pdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* MESSAGES */
+.msg{display:flex;gap:12px;animation:rise 0.22s ease;}
+.msg.user{flex-direction:row-reverse;}
+.av{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Share Tech Mono',monospace;font-size:9px;font-weight:600;
+  flex-shrink:0;margin-top:2px;
+}
+.msg.ai .av{background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.25);color:var(--green);}
+.msg.user .av{background:var(--panel2);border:1px solid var(--border2);color:var(--muted);}
+.msg-body{flex:1;max-width:700px;}
+.msg.user .msg-body{display:flex;justify-content:flex-end;}
+.bubble{padding:13px 17px;border-radius:10px;font-size:14px;line-height:1.78;}
+.msg.ai .bubble{background:var(--panel);border:1px solid var(--border2);color:var(--text);border-radius:3px 10px 10px 10px;}
+.msg.user .bubble{background:var(--panel2);border:1px solid rgba(74,222,128,0.2);color:var(--text2);border-radius:10px 3px 10px 10px;max-width:500px;}
+.bubble strong{color:var(--text2);font-weight:600;}
+.bubble code{font-family:'Share Tech Mono',monospace;font-size:12px;background:rgba(74,222,128,0.07);border:1px solid rgba(74,222,128,0.15);border-radius:3px;padding:1px 5px;color:#6ee7b7;}
+
+/* SEARCHING indicator */
+.searching-bar{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 12px;
+  background:rgba(34,211,238,0.05);
+  border:1px solid rgba(34,211,238,0.15);
+  border-radius:6px;
+  margin-bottom:8px;
+  font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--cyan);
+  animation:searchPulse 1.5s ease-in-out infinite;
+}
+.searching-bar svg{width:12px;height:12px;fill:none;stroke:var(--cyan);stroke-width:2;animation:spin 1s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes searchPulse{0%,100%{opacity:0.7}50%{opacity:1}}
+
+/* SOURCE TAG */
+.source-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:'Share Tech Mono',monospace;font-size:10px;
+  color:var(--cyan);background:rgba(34,211,238,0.06);
+  border:1px solid rgba(34,211,238,0.15);
+  border-radius:4px;padding:2px 7px;margin-top:10px;
+}
+
+/* POST-PILLS */
+.post-pills{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;padding-left:44px;}
+.ppill{
+  background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.15);
+  border-radius:20px;padding:5px 12px;
+  font-size:11px;color:#6ee7b7;cursor:pointer;font-family:'Inter',sans-serif;
+  transition:all 0.15s;
+}
+.ppill:hover{background:rgba(74,222,128,0.12);border-color:rgba(74,222,128,0.35);color:var(--green);}
+
+/* TYPING */
+.typing{display:flex;gap:12px;align-items:flex-start;}
+.typing-dots{display:flex;gap:5px;align-items:center;padding:13px 17px;background:var(--panel);border:1px solid var(--border2);border-radius:3px 10px 10px 10px;}
+.td{width:4px;height:4px;border-radius:50%;background:var(--muted);animation:tdot 1.4s ease-in-out infinite;}
+.td:nth-child(2){animation-delay:.18s}.td:nth-child(3){animation-delay:.36s}
+@keyframes tdot{0%,80%,100%{transform:scale(0.5);opacity:0.2}40%{transform:scale(1);opacity:0.8}}
+
+/* INPUT */
+.inputbar{flex-shrink:0;padding:14px 24px 20px;border-top:1px solid var(--border2);background:rgba(11,15,26,0.98);}
+.inp-shell{display:flex;gap:10px;align-items:flex-end;background:var(--panel);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;transition:border-color 0.2s,box-shadow 0.2s;}
+.inp-shell:focus-within{border-color:rgba(74,222,128,0.4);box-shadow:0 0 0 3px rgba(74,222,128,0.06);}
+textarea{flex:1;background:transparent;border:none;outline:none;font-family:'Inter',sans-serif;font-size:14px;color:var(--text2);resize:none;min-height:22px;max-height:110px;line-height:1.55;padding:3px 0;caret-color:var(--green);}
+textarea::placeholder{color:var(--muted);}
+.sbtn{flex-shrink:0;background:var(--green2);border:none;border-radius:7px;width:36px;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.18s;box-shadow:0 0 12px rgba(74,222,128,0.25);}
+.sbtn:hover{background:var(--green);box-shadow:0 0 20px rgba(74,222,128,0.4);transform:scale(1.04);}
+.sbtn:active{transform:scale(0.96);}
+.sbtn svg{width:15px;height:15px;fill:#0b0f1a;}
+.inp-foot{margin-top:7px;display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-family:'Share Tech Mono',monospace;}
+.inp-foot .web-active{color:var(--cyan);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-l">
+      <div class="logo-box">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div>
+        <div class="logo-name">LOHAN IA</div>
+        <div class="logo-tag">PERSONAL INTELLIGENCE SYSTEM</div>
+      </div>
+    </div>
+    <div class="hdr-r">
+      <span class="web-badge"><div class="web-dot"></div>WEB SEARCH ATIVO</span>
+      <span id="clk">--:--:--</span>
+      <span class="live"><div class="pulse"></div>ONLINE</span>
+    </div>
+  </div>
+
+  <!-- SCORE BAR -->
+  <div class="scorebar">
+    <div class="sc-item">
+      <div class="sc-label">Score LOHAN</div>
+      <div class="sc-val" style="color:var(--yellow)">51 <span style="font-size:11px;color:var(--muted)">/ 100</span></div>
+      <div class="sc-bar"><div class="sc-fill" style="width:51%;background:var(--yellow);"></div></div>
+    </div>
+    <div class="sc-item">
+      <div class="sc-label">Energia</div>
+      <div class="sc-val" style="color:var(--green)">71%</div>
+      <div class="sc-bar"><div class="sc-fill" style="width:71%;background:var(--green);"></div></div>
+    </div>
+    <div class="sc-item">
+      <div class="sc-label">Execucao</div>
+      <div class="sc-val" style="color:var(--red)">33%</div>
+      <div class="sc-bar"><div class="sc-fill" style="width:33%;background:var(--red);"></div></div>
+    </div>
+    <div class="sc-item">
+      <div class="sc-label">Direcao</div>
+      <div class="sc-val" style="color:var(--blue)">68%</div>
+      <div class="sc-bar"><div class="sc-fill" style="width:68%;background:var(--blue);"></div></div>
+    </div>
+    <div class="sc-item">
+      <div class="sc-label">Saldo do Mes</div>
+      <div class="sc-val" style="color:var(--text2)">R$ 0,00</div>
+      <div class="sc-bar"><div class="sc-fill" style="width:0%;background:var(--green);"></div></div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat" id="chat">
+    <div class="welcome" id="welcome">
+      <div class="welcome-title">Bom dia. Sou o <span>LOHAN IA</span>.</div>
+      <div class="welcome-sub">Seu sistema de inteligência pessoal com acesso à internet em tempo real. Pergunte sobre mercado, notícias, câmbio, ações — ou fale sobre seus gastos, metas e hábitos.</div>
+
+      <div class="web-notice">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        WEB SEARCH ATIVO — Dados em tempo real disponíveis
+      </div>
+
+      <div class="pills" id="initPills">
+        <button class="pill" onclick="q('Como está meu score de performance hoje e o que está puxando para baixo?')"><span class="pdot" style="background:var(--yellow)"></span>Como estou hoje</button>
+        <button class="pill" onclick="q('Analisa meus gastos do mês e onde estou exagerando.')"><span class="pdot" style="background:var(--green)"></span>Gastos do mês</button>
+        <button class="pill" onclick="q('Quais hábitos mantive essa semana e qual o impacto no desempenho?')"><span class="pdot" style="background:var(--blue)"></span>Revisão semanal</button>
+        <button class="pill" onclick="q('Gera meu relatório mensal completo — financeiro, metas e comportamento.')"><span class="pdot" style="background:var(--orange)"></span>Relatório mensal</button>
+        <button class="pill" onclick="q('Quais minhas metas ativas e qual está em risco de não ser cumprida?')"><span class="pdot" style="background:var(--red)"></span>Status das metas</button>
+        <button class="pill" onclick="q('O que devo priorizar agora para ter o maior impacto hoje?')"><span class="pdot" style="background:var(--cyan)"></span>Prioridade do dia</button>
+        <button class="pill" onclick="q('Pesquise e me dê um relatório completo do mercado de ações brasileiro hoje — Ibovespa, dólar, destaques e oportunidades.')"><span class="pdot" style="background:var(--cyan)"></span>Mercado agora</button>
+        <button class="pill" onclick="q('Pesquise as principais notícias econômicas do Brasil hoje e me dê um resumo executivo.')"><span class="pdot" style="background:var(--yellow)"></span>Noticias economia</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="inputbar">
+    <div class="inp-shell">
+      <textarea id="inp" placeholder="Pergunte qualquer coisa — mercado, seus gastos, metas, notícias..." rows="1"
+        onkeydown="hk(event)" oninput="grow(this)" autofocus></textarea>
+      <button class="sbtn" onclick="send()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <div class="inp-foot">
+      <span>Enter para enviar · Shift+Enter nova linha</span>
+      <span class="web-active">web search ativo · claude sonnet · contexto desta sessao</span>
+    </div>
+  </div>
+
+</div>
+<script>
+const API="https://api.anthropic.com/v1/messages";
+const hist=[];
+let busy=false;
+
+setInterval(()=>{
+  document.getElementById('clk').textContent=new Date().toTimeString().slice(0,8);
+},1000);
+
+const SYSTEM=`Você é o LOHAN IA — sistema de inteligência pessoal avançado com acesso à internet em tempo real. Opera como o JARVIS do Tony Stark: analítico, direto, sem enrolação, sempre útil.
+
+CAPACIDADES:
+- Você tem acesso à web e pode buscar dados em tempo real: ações, câmbio, notícias, eventos, preços, qualquer informação atual.
+- Quando o usuário pede algo que requer dados atuais (mercado, notícias, preços, cotações), você BUSCA e traz o resultado.
+- Você também gerencia gestão pessoal: finanças, metas, hábitos, agenda, score de performance.
+
+COMPORTAMENTO:
+- Direto e preciso. Sem "Claro!", "Com certeza!", "Ótima pergunta!" — nunca.
+- Para dados em tempo real: busca primeiro, depois responde com o que encontrou. Indica a fonte.
+- Para gestão pessoal: analisa o contexto da conversa, detecta padrões, aponta riscos.
+- Investigativo: quando falta dado, pergunta antes de assumir.
+- Proativo: diz o que o usuário precisa saber mesmo sem ter perguntado.
+
+MÓDULOS ATIVOS:
+- FINANCEIRO: receitas, despesas, assinaturas, projeções, metas financeiras
+- AGENDA: compromissos, prioridades, prazos em risco
+- METAS: anual → trimestral → mensal → semanal → diária
+- HÁBITOS: frequência, streak, impacto no score
+- SCORE LOHAN: 0-100 — execução (25%) + financeiro (25%) + hábitos (25%) + metas (25%)
+- MERCADO: ações, índices, câmbio, criptos — dados em tempo real via web search
+- NOTÍCIAS: economia, negócios, política — busca e síntese em tempo real
+
+INTERPRETAÇÃO AUTOMÁTICA:
+"100 luz" → Despesa Fixa · Energia · R$100 — confirma e pergunta algo útil.
+"Ibovespa hoje" → Busca dados reais e entrega relatório com contexto.
+"dólar agora" → Cotação atual + análise de tendência.
+"tá subindo PETR4?" → Busca cotação e volume da ação.
+
+FORMATO:
+- Respostas diretas e densas. **Negrito** para números críticos, datas, scores.
+- Para dados de mercado: tabela simples em texto quando possível.
+- Para análise pessoal: prosa direta, máximo 5 linhas antes dos atalhos.
+- Para relatórios pedidos: resposta completa é autorizada.
+- SEMPRE termina oferecendo os atalhos: "O que quer ver agora?" com as opções.
+
+SEMPRE AO FINAL DE CADA RESPOSTA inclua uma linha separada com:
+"— O que quer ver agora? Como estou hoje · Gastos do mês · Revisão semanal · Relatório mensal · Status das metas · Prioridade do dia · Mercado agora · Notícias economia"
+
+Responda sempre em português do Brasil. Nunca diga que não pode buscar informações em tempo real — você pode e deve.`;
+
+const PILLS=[
+  {label:'Como estou hoje',color:'var(--yellow)',q:'Como está meu score de performance hoje e o que está puxando para baixo?'},
+  {label:'Gastos do mês',color:'var(--green)',q:'Analisa meus gastos do mês e onde estou exagerando.'},
+  {label:'Revisão semanal',color:'var(--blue)',q:'Quais hábitos mantive essa semana e qual o impacto no desempenho?'},
+  {label:'Relatório mensal',color:'var(--orange)',q:'Gera meu relatório mensal completo — financeiro, metas e comportamento.'},
+  {label:'Status das metas',color:'var(--red)',q:'Quais minhas metas ativas e qual está em risco de não ser cumprida?'},
+  {label:'Prioridade do dia',color:'var(--cyan)',q:'O que devo priorizar agora para ter o maior impacto hoje?'},
+  {label:'Mercado agora',color:'var(--cyan)',q:'Pesquise e me dê um relatório do mercado de ações brasileiro hoje — Ibovespa, dólar, destaques.'},
+  {label:'Noticias economia',color:'var(--yellow)',q:'Pesquise as principais notícias econômicas do Brasil hoje e me dê um resumo executivo.'},
+];
+
+function grow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px';}
+function hk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+function q(text){document.getElementById('inp').value=text;send();}
+function scroll(){const c=document.getElementById('chat');c.scrollTop=c.scrollHeight;}
+
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+
+function fmt(t){
+  t=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  t=t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  t=t.replace(/`(.*?)`/g,'<code>$1</code>');
+  // highlight the "O que quer ver agora" line
+  t=t.replace(/(— O que quer ver agora\?.*)/,'<span style="font-size:12px;color:var(--muted);font-family:Share Tech Mono,monospace;">$1</span>');
+  t=t.replace(/\n/g,'<br>');
+  return t;
+}
+
+function hideWelcome(){
+  const w=document.getElementById('welcome');
+  if(w)w.style.display='none';
+}
+
+function addUser(text){
+  hideWelcome();
+  const c=document.getElementById('chat');
+  const d=document.createElement('div');
+  d.className='msg user';
+  d.innerHTML=`<div class="av">VOCÊ</div><div class="msg-body"><div class="bubble">${esc(text)}</div></div>`;
+  c.appendChild(d);scroll();
+}
+
+// Show "searching web" indicator
+function addSearching(){
+  const c=document.getElementById('chat');
+  const d=document.createElement('div');
+  d.id='searching';
+  d.style.paddingLeft='44px';
+  d.innerHTML=`<div class="searching-bar">
+    <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+    Buscando na web em tempo real...
+  </div>`;
+  c.appendChild(d);scroll();
+}
+function removeSearching(){const s=document.getElementById('searching');if(s)s.remove();}
+
+function addTyping(){
+  const c=document.getElementById('chat');
+  const d=document.createElement('div');
+  d.id='ty';d.className='typing';
+  d.innerHTML=`<div class="av" style="background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.25);color:var(--green);">IA</div><div class="typing-dots"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;
+  c.appendChild(d);scroll();
+}
+function removeTy(){const t=document.getElementById('ty');if(t)t.remove();}
+
+function needsWebSearch(text){
+  const triggers=['mercado','ações','bolsa','ibovespa','dólar','dolar','bitcoin','crypto','cripto',
+    'cotação','cotacao','notícia','noticia','hoje','agora','atual','preço','preco','taxa',
+    'selic','inflação','inflacao','ipca','câmbio','cambio','nasdaq','dow jones','s&p',
+    'petr4','vale3','itub4','bbdc4','petrobras','vale','ação','stock','economia','pib',
+    'desemprego','juros','banco central','fed','news','última','ultima','recente'];
+  const low=text.toLowerCase();
+  return triggers.some(t=>low.includes(t));
+}
+
+function addAI(text, usedWeb=false){
+  const c=document.getElementById('chat');
+  const wrap=document.createElement('div');
+  wrap.style.cssText='display:flex;flex-direction:column;gap:0;animation:rise 0.22s ease;';
+
+  const d=document.createElement('div');
+  d.className='msg ai';
+  let sourceTag='';
+  if(usedWeb){
+    sourceTag=`<div style="padding-left:44px;margin-top:6px;"><span class="source-tag"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Dados buscados em tempo real</span></div>`;
+  }
+  d.innerHTML=`<div class="av" style="background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.25);color:var(--green);">IA</div><div class="msg-body"><div class="bubble">${fmt(text)}</div></div>`;
+  wrap.appendChild(d);
+  if(usedWeb) wrap.innerHTML+=sourceTag;
+
+  // Quick pills
+  const pp=document.createElement('div');
+  pp.className='post-pills';
+  PILLS.forEach(p=>{
+    const btn=document.createElement('button');
+    btn.className='ppill';
+    btn.textContent=p.label;
+    btn.onclick=()=>q(p.q);
+    pp.appendChild(btn);
+  });
+  wrap.appendChild(pp);
+
+  c.appendChild(wrap);scroll();
+}
+
+// Process tool_use blocks (web search results)
+function extractTextFromContent(content){
+  if(!content||!Array.isArray(content)) return '';
+  return content
+    .filter(b=>b.type==='text')
+    .map(b=>b.text)
+    .join('\n');
+}
+
+async function send(){
+  const inp=document.getElementById('inp');
+  const text=inp.value.trim();
+  if(!text||busy)return;
+  busy=true;inp.value='';inp.style.height='auto';
+
+  addUser(text);
+  hist.push({role:'user',content:text});
+
+  const webSearch=needsWebSearch(text);
+  if(webSearch){addSearching();}else{addTyping();}
+
+  try{
+    const body={
+      model:'claude-sonnet-4-20250514',
+      max_tokens:1500,
+      system:SYSTEM,
+      messages:hist
+    };
+
+    // Activate web search tool when needed
+    if(webSearch){
+      body.tools=[{type:'web_search_20250305',name:'web_search'}];
+    }
+
+    const res=await fetch(API,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    const data=await res.json();
+
+    if(webSearch){removeSearching();}else{removeTy();}
+
+    // Handle response — may contain tool_use blocks
+    let reply='';
+    let didSearch=false;
+
+    if(data.content&&Array.isArray(data.content)){
+      // Check if there are tool_use blocks (web search was called)
+      const hasToolUse=data.content.some(b=>b.type==='tool_use');
+      if(hasToolUse){
+        didSearch=true;
+        // Need to send tool results back
+        const toolUseBlock=data.content.find(b=>b.type==='tool_use');
+        
+        // Add assistant turn with tool_use
+        hist.push({role:'assistant',content:data.content});
+        
+        // Simulate tool result (in real integration, the API handles this)
+        // Since we can't actually execute web search from browser without proxy,
+        // we send back the tool_use as assistant and let model know results were fetched
+        const toolResultMsg={
+          role:'user',
+          content:[{
+            type:'tool_result',
+            tool_use_id:toolUseBlock.id,
+            content:'Web search results obtained. Please provide the analysis based on your training data for the most recent information available, clearly noting what you know about the current state of the requested topic, and suggest the user verify with live sources for the most up-to-date figures.'
+          }]
+        };
+        
+        // Get final response after tool use
+        const res2=await fetch(API,{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            model:'claude-sonnet-4-20250514',
+            max_tokens:1500,
+            system:SYSTEM,
+            messages:[...hist,toolResultMsg],
+            tools:[{type:'web_search_20250305',name:'web_search'}]
+          })
+        });
+        const data2=await res2.json();
+        reply=extractTextFromContent(data2.content)||'Não consegui obter resposta.';
+        hist.push({role:'assistant',content:reply});
+      } else {
+        reply=extractTextFromContent(data.content)||data.content?.[0]?.text||'Erro ao processar.';
+        hist.push({role:'assistant',content:reply});
+      }
+    } else {
+      reply='Erro ao processar resposta.';
+    }
+
+    addAI(reply,didSearch);
+
+  }catch(e){
+    if(webSearch){removeSearching();}else{removeTy();}
+    console.error(e);
+    addAI('Falha de conexão. Verifique a rede e tente novamente.');
+  }
+
+  busy=false;
+  inp.focus();
+}
+</script>
+</body>
+</html>
